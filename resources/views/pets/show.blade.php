@@ -44,10 +44,13 @@
                         {{ $pet->species }}{{ $pet->breed ? ' ' . strtolower($pet->breed) : '' }}, {{ $ageText }}
                     </p>
 
+                    @php
+                        $latestWeightLog = $pet->weightLogs->sortByDesc('recorded_date')->first();
+                    @endphp
                     <!-- Badges -->
                     <div class="flex flex-wrap items-center gap-2 mt-3">
                         <span class="text-xs font-bold bg-paw-light text-paw-darkest px-3 py-1 rounded-full">
-                            {{ $pet->weight ? number_format($pet->weight, 1, ',', '.') . ' kg' : '- kg' }}
+                            {{ $latestWeightLog ? number_format($latestWeightLog->weight, 1, ',', '.') . ' kg' : '- kg' }}
                         </span>
                         <span class="text-xs font-bold bg-paw-light text-paw-darkest px-3 py-1 rounded-full">
                             {{ $pet->gender }}
@@ -200,7 +203,10 @@
         <div class="bg-white rounded-2xl border border-paw-medium p-5 flex flex-col">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-heading text-base font-bold text-paw-darkest">Log berat badan</h2>
-                <span class="text-[11px] font-medium text-paw-medium">{{ $pet->weightLogs->count() }} catatan terakhir</span>
+                <a href="{{ route('weight-logs.create', ['pet_id' => $pet->id]) }}"
+                   class="text-xs font-semibold text-paw-dark hover:text-paw-darkest">
+                    + Tambah
+                </a>
             </div>
 
             @if($pet->weightLogs->isEmpty())
@@ -210,7 +216,7 @@
                 </div>
             @else
                 <div class="space-y-2.5">
-                    @foreach($pet->weightLogs->sortByDesc('recorded_at')->take(4) as $log)
+                    @foreach($pet->weightLogs->sortByDesc('recorded_date')->take(4) as $log)
                         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-paw-light/65">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-8 h-8 rounded-full bg-paw-sage flex items-center justify-center text-paw-darkest shrink-0">
@@ -219,7 +225,7 @@
                                 <p class="text-xs font-bold text-paw-darkest">{{ $log->weight }} kg</p>
                             </div>
                             <span class="text-[11px] font-semibold text-paw-darkest shrink-0 ml-2">
-                                {{ \Carbon\Carbon::parse($log->recorded_at)->translatedFormat('d M Y') }}
+                                {{ \Carbon\Carbon::parse($log->recorded_date)->translatedFormat('d M Y') }}
                             </span>
                         </div>
                     @endforeach
