@@ -7,6 +7,9 @@ use App\Http\Controllers\PetController;
 use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\CareScheduleController;
 use App\Http\Controllers\WeightLogController;
+use App\Http\Controllers\ExpenseController;
+
+
 
 // Jika user membuka halaman utama langsung diarahkan ke halaman login
 Route::get('/', function () {
@@ -43,4 +46,7 @@ Route::middleware('auth')->group(function () {
 
     // weight logs
     Route::resource('weight-logs', WeightLogController::class)->except(['show']);
+
+    // expenses
+    Route::resource('expenses', ExpenseController::class)->except(['show']);
 });
