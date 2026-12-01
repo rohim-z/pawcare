@@ -8,6 +8,7 @@ use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\CareScheduleController;
 use App\Http\Controllers\WeightLogController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\SettingsController;
 
 
 
@@ -49,4 +50,10 @@ Route::middleware('auth')->group(function () {
 
     // expenses
     Route::resource('expenses', ExpenseController::class)->except(['show']);
+
+    // settings
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile');
+    Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
+    Route::delete('/settings/account', [SettingsController::class, 'destroyAccount'])->name('settings.account');
 });
