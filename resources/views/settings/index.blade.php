@@ -160,7 +160,7 @@
                     </div>
                     <div>
                         <h2 class="font-heading text-base md:text-lg font-extrabold text-paw-darkest">Keamanan & Kata Sandi</h2>
-                        <p class="text-xs text-paw-medium">Perbarui kata sandi secara berkala (minimal 8 karakter) untuk menjaga keamanan akun.</p>
+                        <p class="text-xs text-paw-medium">Perbarui kata sandi secara berkala (minimal 6 karakter) untuk menjaga keamanan akun.</p>
                     </div>
                 </div>
 
