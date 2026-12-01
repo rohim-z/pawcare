@@ -146,64 +146,66 @@
                             $delta = $prev ? round($log->weight - $prev->weight, 2) : null;
                         @endphp
 
-                        <div class="bg-white rounded-3xl border border-paw-medium p-4 md:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-2xl bg-paw-sage/60 text-paw-darkest flex items-center justify-center shrink-0">
-                                    <i data-lucide="scale" class="w-5 h-5"></i>
-                                </div>
-
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2.5">
-                                        <h3 class="font-heading text-base md:text-lg font-extrabold text-paw-darkest">
-                                            {{ number_format($log->weight, 2, ',', '.') }} kg
-                                        </h3>
-
-                                        @if($delta !== null)
-                                            @if($delta > 0)
-                                                <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                                                    +{{ number_format($delta, 2, ',', '.') }} kg
-                                                </span>
-                                            @elseif($delta < 0)
-                                                <span class="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                                                    {{ number_format($delta, 2, ',', '.') }} kg
-                                                </span>
-                                            @else
-                                                <span class="text-[11px] font-semibold bg-paw-light text-paw-medium px-2.5 py-0.5 rounded-full">
-                                                    Stabil
-                                                </span>
-                                            @endif
-                                        @endif
-                                    </div>
-
-                                    <p class="text-xs text-paw-medium mt-0.5">
-                                        {{ $log->recorded_date->translatedFormat('d F Y') }}
-                                    </p>
-
-                                    @if($log->notes)
-                                        <div class="mt-2 bg-paw-light/85 rounded-lg px-3 py-1.5 text-xs text-paw-darkest">
-                                            {{ $log->notes }}
-                                        </div>
-                                    @endif
-                                </div>
+                        <div class="bg-white rounded-3xl border border-paw-medium p-4 md:p-5 shadow-sm flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-paw-sage/60 text-paw-darkest flex items-center justify-center shrink-0">
+                                <i data-lucide="scale" class="w-5 h-5"></i>
                             </div>
 
-                            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                                <a href="{{ route('weight-logs.edit', $log->id) }}"
-                                   class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-paw-dark hover:bg-paw-darkest text-white text-xs font-semibold transition">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                    <span>Edit</span>
-                                </a>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <h3 class="font-heading text-base md:text-lg font-extrabold text-paw-darkest">
+                                                {{ number_format($log->weight, 2, ',', '.') }} kg
+                                            </h3>
 
-                                <form action="{{ route('weight-logs.destroy', $log->id) }}" method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus log berat badan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                        <span>Hapus</span>
-                                    </button>
-                                </form>
+                                            @if($delta !== null)
+                                                @if($delta > 0)
+                                                    <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                                        +{{ number_format($delta, 2, ',', '.') }} kg
+                                                    </span>
+                                                @elseif($delta < 0)
+                                                    <span class="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                                                        {{ number_format($delta, 2, ',', '.') }} kg
+                                                    </span>
+                                                @else
+                                                    <span class="text-[11px] font-semibold bg-paw-light text-paw-medium px-2.5 py-0.5 rounded-full">
+                                                        Stabil
+                                                    </span>
+                                                @endif
+                                            @endif
+                                        </div>
+
+                                        <p class="text-xs text-paw-medium mt-0.5">
+                                            {{ $log->recorded_date->translatedFormat('d F Y') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <a href="{{ route('weight-logs.edit', $log->id) }}"
+                                           class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-paw-dark hover:bg-paw-darkest text-white text-xs font-semibold transition">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            <span>Edit</span>
+                                        </a>
+
+                                        <form action="{{ route('weight-logs.destroy', $log->id) }}" method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus log berat badan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                <span>Hapus</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                @if($log->notes)
+                                    <div class="mt-2.5 w-full bg-paw-light/85 rounded-lg px-3.5 py-2 text-xs text-paw-darkest">
+                                        {{ $log->notes }}
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     @endforeach
