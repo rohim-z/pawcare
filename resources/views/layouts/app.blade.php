@@ -89,8 +89,8 @@
                         <span>Expense</span>
                     </a>
 
-                    <a href="#"
-                       class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 transition">
+                    <a href="{{ route('settings.index') }}"
+                       class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition {{ request()->routeIs('settings.*') ? 'bg-paw-light text-paw-darkest font-semibold shadow-sm' : 'text-white/90 hover:bg-white/10' }}">
                         <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
                         <span>Settings</span>
                     </a>
@@ -100,8 +100,12 @@
             <!-- Profil User & Logout -->
             <div class="p-4 space-y-2.5">
                 <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-paw-light text-paw-darkest shadow-sm">
-                    <div class="w-9 h-9 rounded-full bg-paw-sage/60 text-paw-darkest font-heading font-bold flex items-center justify-center text-sm shrink-0">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'U', 0, 1)) }}
+                    <div class="w-9 h-9 rounded-full overflow-hidden bg-paw-sage/60 text-paw-darkest font-heading font-bold flex items-center justify-center text-sm shrink-0">
+                        @if(Auth::user()?->avatar)
+                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr(Auth::user()->name ?? 'U', 0, 1)) }}
+                        @endif
                     </div>
                     <div class="overflow-hidden">
                         <p class="text-xs font-bold text-paw-darkest truncate">{{ Auth::user()->name ?? 'User' }}</p>
