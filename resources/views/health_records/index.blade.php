@@ -47,24 +47,49 @@
         </div>
 
         <!-- dropdown jenis tindakan -->
-        <form method="GET" action="{{ route('health-records.index') }}" class="self-start md:self-auto">
-            @if(request('pet_id'))
-                <input type="hidden" name="pet_id" value="{{ request('pet_id') }}">
-            @endif
+        @php
+            $actionTypes = [
+                'Vaksinasi',
+                'Pemeriksaan Umum',
+                'Obat Cacing & Kutu',
+                'Sterilisasi / Operasi',
+                'Perawatan Gigi',
+                'Lainnya',
+            ];
+            $activeType = request('record_type');
+        @endphp
 
-            <div class="relative">
-                <select name="record_type" onchange="this.form.submit()"
-                        class="appearance-none pl-5 pr-10 py-2.5 rounded-full bg-white text-paw-darkest border border-paw-medium/40 hover:border-paw-medium text-xs font-semibold focus:outline-none cursor-pointer">
-                    <option value="">Semua jenis tindakan</option>
-                    @foreach(['Vaksinasi', 'Pemeriksaan Umum', 'Obat Cacing & Kutu', 'Sterilisasi / Operasi', 'Perawatan Gigi', 'Lainnya'] as $type)
-                        <option value="{{ $type }}" {{ request('record_type') === $type ? 'selected' : '' }}>
-                            {{ $type }}
-                        </option>
-                    @endforeach
-                </select>
-                <i data-lucide="chevron-down" class="w-4 h-4 text-paw-darkest absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <div class="relative self-start md:self-auto" id="recordTypeDropdown">
+            <button type="button"
+                    id="recordTypeBtn"
+                    aria-expanded="false"
+                    class="inline-flex items-center justify-between gap-3 pl-5 pr-4 py-2.5 rounded-full text-xs font-semibold transition border shadow-sm bg-white text-paw-darkest border-paw-medium/40 hover:border-paw-medium">
+                <span>{{ $activeType ?: 'Semua jenis tindakan' }}</span>
+                <i data-lucide="chevron-down" id="recordTypeChevron" class="w-4 h-4 transition-transform duration-200 text-paw-darkest"></i>
+            </button>
+
+            <div id="recordTypeMenu"
+                 class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-paw-medium/50 shadow-lg p-1.5 z-30">
+                <a href="{{ route('health-records.index', array_filter(['pet_id' => request('pet_id')])) }}"
+                   class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition {{ !$activeType ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                    <span>Semua jenis tindakan</span>
+                    @if(!$activeType)
+                        <i data-lucide="check" class="w-3.5 h-3.5 text-paw-dark"></i>
+                    @endif
+                </a>
+
+                @foreach($actionTypes as $type)
+                    @php $isSelected = $activeType === $type; @endphp
+                    <a href="{{ route('health-records.index', array_filter(['pet_id' => request('pet_id'), 'record_type' => $type])) }}"
+                       class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition {{ $isSelected ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                        <span>{{ $type }}</span>
+                        @if($isSelected)
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-paw-dark"></i>
+                        @endif
+                    </a>
+                @endforeach
             </div>
-        </form>
+        </div>
     </div>
 
     @if($records->isEmpty())
@@ -179,3 +204,34 @@
         </div>
     @endif
 @endsection
+
+@push('scripts')
+    <script>
+        const dropdownWrapper = document.getElementById('recordTypeDropdown');
+        const dropdownBtn = document.getElementById('recordTypeBtn');
+        const dropdownMenu = document.getElementById('recordTypeMenu');
+        const dropdownChevron = document.getElementById('recordTypeChevron');
+
+        if (dropdownBtn && dropdownMenu) {
+            dropdownBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const isHidden = dropdownMenu.classList.contains('hidden');
+                dropdownMenu.classList.toggle('hidden', !isHidden);
+                dropdownBtn.setAttribute('aria-expanded', String(isHidden));
+                if (dropdownChevron) {
+                    dropdownChevron.classList.toggle('rotate-180', isHidden);
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (dropdownWrapper && !dropdownWrapper.contains(e.target)) {
+                    dropdownMenu.classList.add('hidden');
+                    dropdownBtn.setAttribute('aria-expanded', 'false');
+                    if (dropdownChevron) {
+                        dropdownChevron.classList.remove('rotate-180');
+                    }
+                }
+            });
+        }
+    </script>
+@endpush

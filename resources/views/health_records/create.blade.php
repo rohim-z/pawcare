@@ -97,21 +97,32 @@
                     </div>
 
                     <div class="sm:col-span-5">
-                        <label for="record_type" class="block text-xs font-bold text-paw-darkest mb-2">
+                        <label class="block text-xs font-bold text-paw-darkest mb-2">
                             Jenis tindakan <span class="text-red-500">*</span>
                         </label>
-                        <div class="relative">
-                            <select id="record_type"
-                                    name="record_type"
-                                    required
-                                    class="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl bg-white border border-paw-medium/30 text-xs font-medium text-paw-darkest focus:outline-none focus:border-paw-dark cursor-pointer">
+                        <div class="relative" id="createRecordTypeDropdown">
+                            <input type="hidden" id="record_type" name="record_type" value="{{ $selectedType }}" required>
+
+                            <button type="button"
+                                    id="createRecordTypeBtn"
+                                    aria-expanded="false"
+                                    class="w-full inline-flex items-center justify-between gap-2 pl-4 pr-3.5 py-2.5 rounded-xl bg-white border border-paw-medium/30 hover:border-paw-medium focus:border-paw-dark focus:outline-none text-xs font-medium text-paw-darkest transition">
+                                <span id="createRecordTypeLabel" class="truncate">{{ $selectedType ?: 'Pilih jenis tindakan' }}</span>
+                                <i data-lucide="chevron-down" id="createRecordTypeChevron" class="w-4 h-4 text-paw-darkest shrink-0 transition-transform duration-200"></i>
+                            </button>
+
+                            <div id="createRecordTypeMenu"
+                                 class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-paw-medium/50 shadow-lg p-1.5 z-30">
                                 @foreach($recordTypes as $type)
-                                    <option value="{{ $type }}" {{ $selectedType === $type ? 'selected' : '' }}>
-                                        {{ $type }}
-                                    </option>
+                                    @php $isSelected = $selectedType === $type; @endphp
+                                    <button type="button"
+                                            data-value="{{ $type }}"
+                                            class="create-record-type-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-left transition {{ $isSelected ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                                        <span>{{ $type }}</span>
+                                        <i data-lucide="check" class="option-check w-3.5 h-3.5 text-paw-dark {{ $isSelected ? '' : 'hidden' }}"></i>
+                                    </button>
                                 @endforeach
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-paw-darkest absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -186,5 +197,52 @@
                 document.getElementById('preview-pet-meta').textContent = this.dataset.meta;
             });
         });
+
+        const createTypeWrapper = document.getElementById('createRecordTypeDropdown');
+        const createTypeBtn = document.getElementById('createRecordTypeBtn');
+        const createTypeMenu = document.getElementById('createRecordTypeMenu');
+        const createTypeChevron = document.getElementById('createRecordTypeChevron');
+        const createTypeInput = document.getElementById('record_type');
+        const createTypeLabel = document.getElementById('createRecordTypeLabel');
+
+        if (createTypeBtn && createTypeMenu) {
+            createTypeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const isHidden = createTypeMenu.classList.contains('hidden');
+                createTypeMenu.classList.toggle('hidden', !isHidden);
+                createTypeBtn.setAttribute('aria-expanded', String(isHidden));
+                createTypeChevron.classList.toggle('rotate-180', isHidden);
+            });
+
+            document.querySelectorAll('.create-record-type-option').forEach((option) => {
+                option.addEventListener('click', function () {
+                    const value = this.dataset.value;
+                    createTypeInput.value = value;
+                    createTypeLabel.textContent = value;
+
+                    document.querySelectorAll('.create-record-type-option').forEach((opt) => {
+                        const isMatch = opt.dataset.value === value;
+                        opt.classList.toggle('bg-paw-sage/55', isMatch);
+                        opt.classList.toggle('font-bold', isMatch);
+                        opt.classList.toggle('font-medium', !isMatch);
+                        opt.classList.toggle('hover:bg-paw-light/80', !isMatch);
+                        const checkIcon = opt.querySelector('.option-check');
+                        if (checkIcon) checkIcon.classList.toggle('hidden', !isMatch);
+                    });
+
+                    createTypeMenu.classList.add('hidden');
+                    createTypeBtn.setAttribute('aria-expanded', 'false');
+                    createTypeChevron.classList.remove('rotate-180');
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (createTypeWrapper && !createTypeWrapper.contains(e.target)) {
+                    createTypeMenu.classList.add('hidden');
+                    createTypeBtn.setAttribute('aria-expanded', 'false');
+                    createTypeChevron.classList.remove('rotate-180');
+                }
+            });
+        }
     </script>
 @endsection
