@@ -97,21 +97,32 @@
                     </div>
 
                     <div class="sm:col-span-5">
-                        <label for="category" class="block text-xs font-bold text-paw-darkest mb-2">
+                        <label class="block text-xs font-bold text-paw-darkest mb-2">
                             Kategori perawatan <span class="text-red-500">*</span>
                         </label>
-                        <div class="relative">
-                            <select id="category"
-                                    name="category"
-                                    required
-                                    class="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl bg-white border border-paw-medium/30 text-xs font-medium text-paw-darkest focus:outline-none focus:border-paw-dark cursor-pointer">
+                        <div class="relative" id="createScheduleCategoryDropdown">
+                            <input type="hidden" id="category" name="category" value="{{ $selectedCategory }}" required>
+
+                            <button type="button"
+                                    id="createScheduleCategoryBtn"
+                                    aria-expanded="false"
+                                    class="w-full inline-flex items-center justify-between gap-2 pl-4 pr-3.5 py-2.5 rounded-xl bg-white border border-paw-medium/30 hover:border-paw-medium focus:border-paw-dark focus:outline-none text-xs font-medium text-paw-darkest transition">
+                                <span id="createScheduleCategoryLabel" class="truncate">{{ $selectedCategory ?: 'Pilih kategori' }}</span>
+                                <i data-lucide="chevron-down" id="createScheduleCategoryChevron" class="w-4 h-4 text-paw-darkest shrink-0 transition-transform duration-200"></i>
+                            </button>
+
+                            <div id="createScheduleCategoryMenu"
+                                 class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-paw-medium/50 shadow-lg p-1.5 z-30">
                                 @foreach($categories as $cat)
-                                    <option value="{{ $cat }}" {{ $selectedCategory === $cat ? 'selected' : '' }}>
-                                        {{ $cat }}
-                                    </option>
+                                    @php $isSelected = $selectedCategory === $cat; @endphp
+                                    <button type="button"
+                                            data-value="{{ $cat }}"
+                                            class="create-schedule-category-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-left transition {{ $isSelected ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                                        <span>{{ $cat }}</span>
+                                        <i data-lucide="check" class="option-check w-3.5 h-3.5 text-paw-dark {{ $isSelected ? '' : 'hidden' }}"></i>
+                                    </button>
                                 @endforeach
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-paw-darkest absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -175,5 +186,52 @@
                 document.getElementById('preview-pet-meta').textContent = this.dataset.meta;
             });
         });
+
+        const scheduleCatWrapper = document.getElementById('createScheduleCategoryDropdown');
+        const scheduleCatBtn = document.getElementById('createScheduleCategoryBtn');
+        const scheduleCatMenu = document.getElementById('createScheduleCategoryMenu');
+        const scheduleCatChevron = document.getElementById('createScheduleCategoryChevron');
+        const scheduleCatInput = document.getElementById('category');
+        const scheduleCatLabel = document.getElementById('createScheduleCategoryLabel');
+
+        if (scheduleCatBtn && scheduleCatMenu) {
+            scheduleCatBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const isHidden = scheduleCatMenu.classList.contains('hidden');
+                scheduleCatMenu.classList.toggle('hidden', !isHidden);
+                scheduleCatBtn.setAttribute('aria-expanded', String(isHidden));
+                scheduleCatChevron.classList.toggle('rotate-180', isHidden);
+            });
+
+            document.querySelectorAll('.create-schedule-category-option').forEach((option) => {
+                option.addEventListener('click', function () {
+                    const value = this.dataset.value;
+                    scheduleCatInput.value = value;
+                    scheduleCatLabel.textContent = value;
+
+                    document.querySelectorAll('.create-schedule-category-option').forEach((opt) => {
+                        const isMatch = opt.dataset.value === value;
+                        opt.classList.toggle('bg-paw-sage/55', isMatch);
+                        opt.classList.toggle('font-bold', isMatch);
+                        opt.classList.toggle('font-medium', !isMatch);
+                        opt.classList.toggle('hover:bg-paw-light/80', !isMatch);
+                        const checkIcon = opt.querySelector('.option-check');
+                        if (checkIcon) checkIcon.classList.toggle('hidden', !isMatch);
+                    });
+
+                    scheduleCatMenu.classList.add('hidden');
+                    scheduleCatBtn.setAttribute('aria-expanded', 'false');
+                    scheduleCatChevron.classList.remove('rotate-180');
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (scheduleCatWrapper && !scheduleCatWrapper.contains(e.target)) {
+                    scheduleCatMenu.classList.add('hidden');
+                    scheduleCatBtn.setAttribute('aria-expanded', 'false');
+                    scheduleCatChevron.classList.remove('rotate-180');
+                }
+            });
+        }
     </script>
 @endsection

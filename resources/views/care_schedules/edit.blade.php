@@ -30,6 +30,11 @@
         $initialPet = $pets->firstWhere('id', $selectedPetId) ?? $careSchedule->pet;
         $categories = ['Grooming & Mandi', 'Vitamin & Suplemen', 'Obat Rutin', 'Kontrol Dokter', 'Vaksinasi', 'Lainnya'];
         $selectedCategory = old('category', $careSchedule->category);
+        $statusOptions = [
+            'pending' => 'Belum selesai',
+            'completed' => 'Selesai',
+        ];
+        $selectedStatus = old('status', $careSchedule->status ?? 'pending');
         $formattedTime = old('scheduled_time', $careSchedule->scheduled_time ? substr($careSchedule->scheduled_time, 0, 5) : '');
     @endphp
 
@@ -99,21 +104,31 @@
                     </div>
 
                     <div class="sm:col-span-5">
-                        <label for="category" class="block text-xs font-bold text-paw-darkest mb-2">
+                        <label class="block text-xs font-bold text-paw-darkest mb-2">
                             Kategori perawatan <span class="text-red-500">*</span>
                         </label>
-                        <div class="relative">
-                            <select id="category"
-                                    name="category"
-                                    required
-                                    class="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl bg-white border border-paw-medium/30 text-xs font-medium text-paw-darkest focus:outline-none focus:border-paw-dark cursor-pointer">
+                        <div class="relative paw-dropdown">
+                            <input type="hidden" name="category" value="{{ $selectedCategory }}" class="paw-dropdown-input" required>
+
+                            <button type="button"
+                                    aria-expanded="false"
+                                    class="paw-dropdown-btn w-full inline-flex items-center justify-between gap-2 pl-4 pr-3.5 py-2.5 rounded-xl bg-white border border-paw-medium/30 hover:border-paw-medium focus:border-paw-dark focus:outline-none text-xs font-medium text-paw-darkest transition">
+                                <span class="paw-dropdown-label truncate">{{ $selectedCategory ?: 'Pilih kategori' }}</span>
+                                <i data-lucide="chevron-down" class="paw-dropdown-chevron w-4 h-4 text-paw-darkest shrink-0 transition-transform duration-200"></i>
+                            </button>
+
+                            <div class="paw-dropdown-menu hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-paw-medium/50 shadow-lg p-1.5 z-30">
                                 @foreach($categories as $cat)
-                                    <option value="{{ $cat }}" {{ $selectedCategory === $cat ? 'selected' : '' }}>
-                                        {{ $cat }}
-                                    </option>
+                                    @php $isSelected = $selectedCategory === $cat; @endphp
+                                    <button type="button"
+                                            data-value="{{ $cat }}"
+                                            data-label="{{ $cat }}"
+                                            class="paw-dropdown-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-left transition {{ $isSelected ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                                        <span>{{ $cat }}</span>
+                                        <i data-lucide="check" class="option-check w-3.5 h-3.5 text-paw-dark {{ $isSelected ? '' : 'hidden' }}"></i>
+                                    </button>
                                 @endforeach
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-paw-darkest absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -144,17 +159,31 @@
                     </div>
 
                     <div class="sm:col-span-4">
-                        <label for="status" class="block text-xs font-bold text-paw-darkest mb-2">
+                        <label class="block text-xs font-bold text-paw-darkest mb-2">
                             Status jadwal
                         </label>
-                        <div class="relative">
-                            <select id="status"
-                                    name="status"
-                                    class="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl bg-white border border-paw-medium/30 text-xs font-medium text-paw-darkest focus:outline-none focus:border-paw-dark cursor-pointer">
-                                <option value="pending" {{ old('status', $careSchedule->status) === 'pending' ? 'selected' : '' }}>Belum selesai</option>
-                                <option value="completed" {{ old('status', $careSchedule->status) === 'completed' ? 'selected' : '' }}>Selesai</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-paw-darkest absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <div class="relative paw-dropdown">
+                            <input type="hidden" name="status" value="{{ $selectedStatus }}" class="paw-dropdown-input">
+
+                            <button type="button"
+                                    aria-expanded="false"
+                                    class="paw-dropdown-btn w-full inline-flex items-center justify-between gap-2 pl-4 pr-3.5 py-2.5 rounded-xl bg-white border border-paw-medium/30 hover:border-paw-medium focus:border-paw-dark focus:outline-none text-xs font-medium text-paw-darkest transition">
+                                <span class="paw-dropdown-label truncate">{{ $statusOptions[$selectedStatus] ?? 'Belum selesai' }}</span>
+                                <i data-lucide="chevron-down" class="paw-dropdown-chevron w-4 h-4 text-paw-darkest shrink-0 transition-transform duration-200"></i>
+                            </button>
+
+                            <div class="paw-dropdown-menu hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-paw-medium/50 shadow-lg p-1.5 z-30">
+                                @foreach($statusOptions as $val => $label)
+                                    @php $isSelected = $selectedStatus === $val; @endphp
+                                    <button type="button"
+                                            data-value="{{ $val }}"
+                                            data-label="{{ $label }}"
+                                            class="paw-dropdown-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-left transition {{ $isSelected ? 'bg-paw-sage/55 font-bold text-paw-darkest' : 'font-medium text-paw-darkest hover:bg-paw-light/80' }}">
+                                        <span>{{ $label }}</span>
+                                        <i data-lucide="check" class="option-check w-3.5 h-3.5 text-paw-dark {{ $isSelected ? '' : 'hidden' }}"></i>
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -190,6 +219,68 @@
                 document.getElementById('preview-pet-photo').src = this.dataset.photo;
                 document.getElementById('preview-pet-name').textContent = this.dataset.name;
                 document.getElementById('preview-pet-meta').textContent = this.dataset.meta;
+            });
+        });
+
+        const dropdowns = document.querySelectorAll('.paw-dropdown');
+
+        dropdowns.forEach((dropdown) => {
+            const btn = dropdown.querySelector('.paw-dropdown-btn');
+            const menu = dropdown.querySelector('.paw-dropdown-menu');
+            const chevron = dropdown.querySelector('.paw-dropdown-chevron');
+            const input = dropdown.querySelector('.paw-dropdown-input');
+            const labelEl = dropdown.querySelector('.paw-dropdown-label');
+            const options = dropdown.querySelectorAll('.paw-dropdown-option');
+
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const isHidden = menu.classList.contains('hidden');
+
+                dropdowns.forEach((other) => {
+                    if (other !== dropdown) {
+                        other.querySelector('.paw-dropdown-menu').classList.add('hidden');
+                        other.querySelector('.paw-dropdown-btn').setAttribute('aria-expanded', 'false');
+                        other.querySelector('.paw-dropdown-chevron').classList.remove('rotate-180');
+                    }
+                });
+
+                menu.classList.toggle('hidden', !isHidden);
+                btn.setAttribute('aria-expanded', String(isHidden));
+                chevron.classList.toggle('rotate-180', isHidden);
+            });
+
+            options.forEach((option) => {
+                option.addEventListener('click', function () {
+                    const value = this.dataset.value;
+                    const text = this.dataset.label;
+
+                    input.value = value;
+                    labelEl.textContent = text;
+
+                    options.forEach((opt) => {
+                        const isMatch = opt.dataset.value === value;
+                        opt.classList.toggle('bg-paw-sage/55', isMatch);
+                        opt.classList.toggle('font-bold', isMatch);
+                        opt.classList.toggle('font-medium', !isMatch);
+                        opt.classList.toggle('hover:bg-paw-light/80', !isMatch);
+                        const checkIcon = opt.querySelector('.option-check');
+                        if (checkIcon) checkIcon.classList.toggle('hidden', !isMatch);
+                    });
+
+                    menu.classList.add('hidden');
+                    btn.setAttribute('aria-expanded', 'false');
+                    chevron.classList.remove('rotate-180');
+                });
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            dropdowns.forEach((dropdown) => {
+                if (!dropdown.contains(e.target)) {
+                    dropdown.querySelector('.paw-dropdown-menu').classList.add('hidden');
+                    dropdown.querySelector('.paw-dropdown-btn').setAttribute('aria-expanded', 'false');
+                    dropdown.querySelector('.paw-dropdown-chevron').classList.remove('rotate-180');
+                }
             });
         });
     </script>
