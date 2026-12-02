@@ -12,10 +12,10 @@ use App\Http\Controllers\SettingsController;
 
 
 
-// Jika user membuka halaman utama langsung diarahkan ke halaman login
+// Jika user membuka halaman utama langsung diarahkan ke dashboard
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    return view('welcome');
+})->name('home');
 
 // yang belum login
 Route::middleware('guest')->group(function () {
