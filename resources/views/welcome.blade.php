@@ -168,8 +168,8 @@
 
                     <div class="flex flex-wrap gap-2 pt-1">
                         <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] text-paw-light">Vaksinasi</span>
-                        <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] text-paw-light">Obat Cacing</span>
-                        <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] text-paw-light">Jadwal Kontrol Vet</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] text-paw-light">Pemeriksaan Umum</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] text-paw-light">Obat Cacing & Kutu</span>
                     </div>
                 </div>
 

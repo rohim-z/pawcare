@@ -11,13 +11,8 @@
 
     <!-- notifikasi -->
     @if(session('success'))
-        <div class="mb-6 px-4 py-3 rounded-2xl bg-paw-sage/60 border border-paw-medium text-paw-darkest text-xs font-semibold flex items-center justify-between shadow-sm">
-            <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-paw-dark text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                </span>
-                <span>{{ session('success') }}</span>
-            </div>
+        <div class="mb-5 px-4 py-3 rounded-xl bg-paw-sage/50 border border-paw-medium text-paw-darkest text-xs font-medium flex items-center justify-between">
+            <span>{{ session('success') }}</span>
             <button type="button" onclick="this.parentElement.remove()" class="text-paw-dark hover:text-paw-darkest">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
